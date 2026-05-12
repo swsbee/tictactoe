@@ -1,0 +1,261 @@
+﻿using System;
+using System.Threading;
+
+internal class Program
+{
+    private static char[] board = new char[9] { '1', '2', '3', '4', '5', '6', '7', '8', '9' };
+
+    private static int currentPlayer = 1;
+    private static int player1Wins = 0;
+    private static int player2Wins = 0;
+
+    private static void Main()
+    {
+        LoadingAnimation();
+        Console.Title = "NEON TIC TAC TOE";
+        Console.BackgroundColor = ConsoleColor.Black;
+        Console.ForegroundColor = ConsoleColor.Cyan;
+        Console.Clear();
+        Console.CursorVisible = false;
+        Console.Clear();
+        Console.Title = "Tic Tac Toe Game";
+        Console.CursorVisible = false;
+        while (true)
+        {
+            Console.Clear();
+            DrawTitle();
+            Console.WriteLine("1. Player vs Player");
+            Console.WriteLine("2. Player vs Bot");
+            Console.WriteLine("3. Match History");
+            Console.WriteLine("4. Leaderboard");
+            Console.WriteLine("5. Exit");
+            switch (Console.ReadLine())
+            {
+                case "1":
+                    StartGame(vsBot: false);
+                    break;
+
+                case "2":
+                    StartGame(vsBot: true);
+                    break;
+
+                case "3":
+                    ShowMatchHistory();
+                    break;
+
+                case "4":
+                    ShowLeaderboard();
+                    break;
+
+                case "5":
+                    return;
+            }
+        }
+    }
+
+    private static void LoadingAnimation()
+    {
+        Console.Clear();
+        Console.ForegroundColor = ConsoleColor.Cyan;
+        Console.Write("Loading");
+        for (int i = 0; i < 5; i++)
+        {
+            Thread.Sleep(400);
+            Console.Write(".");
+        }
+        Thread.Sleep(500);
+        Console.Clear();
+    }
+
+    private static void DrawTitle()
+    {
+        Console.ForegroundColor = ConsoleColor.Magenta;
+        Console.WriteLine("\r\n████████╗██╗ ██████╗     ████████╗ █████╗  ██████╗\r\n╚══██╔══╝██║██╔════╝     ╚══██╔══╝██╔══██╗██╔════╝\r\n   ██║   ██║██║             ██║   ███████║██║\r\n   ██║   ██║██║             ██║   ██╔══██║██║\r\n   ██║   ██║╚██████╗        ██║   ██║  ██║╚██████╗\r\n   ╚═╝   ╚═╝ ╚═════╝        ╚═╝   ╚═╝  ╚═╝ ╚═════╝\r\n");
+        Console.ResetColor();
+    }
+
+    private static void StartGame(bool vsBot)
+    {
+        board = new char[9] { '1', '2', '3', '4', '5', '6', '7', '8', '9' };
+        currentPlayer = 1;
+        int flag;
+        do
+        {
+            Console.Clear();
+            DrawBoard();
+            if (vsBot && currentPlayer == 2)
+            {
+                BotMove();
+            }
+            else
+            {
+                Console.WriteLine($"Player {currentPlayer}, enter a number:");
+                int choice = int.Parse(Console.ReadLine());
+                if (board[choice - 1] != 'X' && board[choice - 1] != 'O')
+                {
+                    board[choice - 1] = ((currentPlayer == 1) ? 'X' : 'O');
+                    currentPlayer = ((currentPlayer != 1) ? 1 : 2);
+                }
+            }
+            flag = CheckWin();
+        }
+        while (flag != 1 && flag != -1);
+        Console.Clear();
+        DrawBoard();
+        if (flag == 1)
+        {
+            int winner = (currentPlayer == 1) ? 2 : 1;
+
+            Console.ForegroundColor = ConsoleColor.Green;
+
+            if (winner == 1)
+                player1Wins++;
+            else
+                player2Wins++;
+
+            try
+            {
+                Console.Beep(1000, 500);
+            }
+            catch
+            {
+            }
+
+            Console.WriteLine($"Player {winner} wins!");
+
+            Console.WriteLine($"\nPlayer 1 Wins: {player1Wins}");
+            Console.WriteLine($"Player 2 Wins: {player2Wins}");
+
+            Console.ResetColor();
+        }
+        else
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("Draw!");
+        }
+        Console.ResetColor();
+        Console.ReadKey();
+    }
+
+    private static void BotMove()
+    {
+        for (int i = 0; i < 9; i++)
+        {
+            if (board[i] != 'X' && board[i] != 'O')
+            {
+                board[i] = 'O';
+                break;
+            }
+        }
+        currentPlayer = 1;
+    }
+
+    private static void DrawBoard()
+    {
+        Console.WriteLine();
+        for (int i = 0; i < 9; i++)
+        {
+            if (board[i] == 'X')
+            {
+                Console.ForegroundColor = ConsoleColor.Cyan;
+                Console.Write($" {board[i]} ");
+            }
+            else if (board[i] == 'O')
+            {
+                Console.ForegroundColor = ConsoleColor.Magenta;
+                Console.Write($" {board[i]} ");
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Gray;
+                Console.Write($" {board[i]} ");
+            }
+            Console.ResetColor();
+            if ((i + 1) % 3 != 0)
+            {
+                Console.Write("│");
+            }
+            else if (i != 8)
+            {
+                Console.WriteLine();
+                Console.WriteLine("───┼───┼───");
+            }
+        }
+        Console.WriteLine("\n");
+    }
+
+    private static int CheckWin()
+    {
+        if (board[0] == board[1] && board[1] == board[2])
+        {
+            return 1;
+        }
+        if (board[3] == board[4] && board[4] == board[5])
+        {
+            return 1;
+        }
+        if (board[6] == board[7] && board[7] == board[8])
+        {
+            return 1;
+        }
+        if (board[0] == board[3] && board[3] == board[6])
+        {
+            return 1;
+        }
+        if (board[1] == board[4] && board[4] == board[7])
+        {
+            return 1;
+        }
+        if (board[2] == board[5] && board[5] == board[8])
+        {
+            return 1;
+        }
+        if (board[0] == board[4] && board[4] == board[8])
+        {
+            return 1;
+        }
+        if (board[2] == board[4] && board[4] == board[6])
+        {
+            return 1;
+        }
+        if (Array.Exists(board, (char x) => x != 'X' && x != 'O'))
+        {
+            return 0;
+        }
+        return -1;
+    }
+
+
+    private static void ShowMatchHistory()
+    {
+        Console.Clear();
+
+        Console.ForegroundColor = ConsoleColor.Cyan;
+
+        Console.WriteLine("=== MATCH HISTORY ===\n");
+
+        Console.WriteLine("History system not connected yet.");
+
+        Console.ResetColor();
+
+        Console.WriteLine("\nPress any key...");
+        Console.ReadKey();
+    }
+
+    private static void ShowLeaderboard()
+    {
+        Console.Clear();
+
+        Console.ForegroundColor = ConsoleColor.Yellow;
+
+        Console.WriteLine("=== LEADERBOARD ===\n");
+
+        Console.WriteLine($"Player 1 Wins: {player1Wins}");
+        Console.WriteLine($"Player 2 Wins: {player2Wins}");
+
+        Console.ResetColor();
+
+        Console.WriteLine("\nPress any key...");
+        Console.ReadKey();
+    }
+}
